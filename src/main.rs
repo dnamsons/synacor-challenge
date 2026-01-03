@@ -238,13 +238,25 @@ impl VirtualMachine {
                         stdin.read_line(&mut self.buffer).unwrap();
                     }
 
-                    let register = self.memory[self.ip + 1] as usize;
-                    let value = self.buffer.chars().next().unwrap() as u16;
+                    if self.buffer.contains("dump") {
+                        let bytes: Vec<u8> = self
+                            .memory
+                            .iter()
+                            .flat_map(|word| word.to_le_bytes())
+                            .collect();
+                        std::fs::write("output.bin", bytes).unwrap();
+                        println!("Dumped! Current ip - {:?}", self.ip);
+                        break;
+                    } else {
+                        let register = self.memory[self.ip + 1] as usize;
+                        let value = self.buffer.chars().next().unwrap() as u16;
 
-                    self.set_register(register, value);
-                    self.buffer = self.buffer.chars().skip(1).collect();
-                    self.ip += 2;
-                    continue;
+                        self.set_register(register, value);
+                        self.buffer = self.buffer.chars().skip(1).collect();
+
+                        self.ip += 2;
+                        continue;
+                    }
                 }
                 // noop
                 21 => (),
