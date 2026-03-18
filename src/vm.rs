@@ -228,6 +228,26 @@ impl VirtualMachine {
                         std::fs::write("output.bin", bytes).unwrap();
                         println!("Dumped! Current ip - {:?}", self.ip);
                         break;
+                    } else if self.buffer.contains("patch") {
+                        self.memory[0x1561] = 21;
+
+                        self.memory[0x157e] = 1;
+                        self.memory[0x157f] = 32775;
+                        self.memory[0x1580] = 25734;
+
+                        self.memory[0x1581] = 1;
+                        self.memory[0x1582] = 32768;
+                        self.memory[0x1583] = 6;
+
+                        self.memory[0x1584] = 21;
+                        self.memory[0x1585] = 21;
+                        self.memory[0x1586] = 21;
+
+                        self.memory[0x1587] = 21;
+                        self.memory[0x1588] = 21;
+                        println!("Patched!");
+                        self.buffer.clear();
+                        continue;
                     } else {
                         let register = self.memory[self.ip + 1] as usize;
                         let value = self.buffer.chars().next().unwrap() as u16;
